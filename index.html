@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b32">
+  <title>Doce cartas para ti</title>
+
+  <style>
+    :root {
+      --verde: #173b32;
+      --verde-claro: #285746;
+      --rojo: #963c45;
+      --dorado: #d6b979;
+      --papel: #fffaf0;
+      --tinta: #3f332e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: 24px;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      color: var(--tinta);
+      background:
+        radial-gradient(ellipse at 15% 15%, rgba(255,255,255,.12), transparent 30%),
+        radial-gradient(ellipse at 85% 80%, rgba(214,185,121,.14), transparent 32%),
+        linear-gradient(145deg, #102e29, var(--verde) 55%, #542e36);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .nieve {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      color: rgba(255,255,255,.75);
+    }
+
+    .nieve span {
+      position: absolute;
+      top: -10%;
+      font-size: clamp(14px, 2vw, 24px);
+      animation: caer linear infinite;
+    }
+
+    .nieve span:nth-child(1) { left: 8%; animation-duration: 13s; }
+    .nieve span:nth-child(2) { left: 22%; animation-duration: 17s; animation-delay: 3s; }
+    .nieve span:nth-child(3) { left: 40%; animation-duration: 14s; animation-delay: 1s; }
+    .nieve span:nth-child(4) { left: 61%; animation-duration: 18s; animation-delay: 5s; }
+    .nieve span:nth-child(5) { left: 78%; animation-duration: 15s; animation-delay: 2s; }
+    .nieve span:nth-child(6) { left: 93%; animation-duration: 19s; animation-delay: 4s; }
+
+    .contenedor {
+      width: min(100%, 590px);
+      padding: clamp(24px, 6vw, 46px);
+      border: 1px solid rgba(214,185,121,.55);
+      border-radius: 22px;
+      background: var(--papel);
+      box-shadow: 0 24px 70px rgba(0,0,0,.3);
+    }
+
+    .encabezado {
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .adorno {
+      margin-bottom: 10px;
+      color: var(--rojo);
+      font-size: 26px;
+      letter-spacing: 8px;
+    }
+
+    .titulo {
+      margin: 0 0 18px;
+      color: var(--verde);
+      font-size: clamp(24px, 5vw, 32px);
+    }
+
+    .progreso-texto {
+      margin: 0 0 10px;
+      color: #75675c;
+      font: 600 13px/1.4 system-ui, sans-serif;
+    }
+
+    .barra-progreso {
+      height: 6px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #eadfd0;
+    }
+
+    .barra-progreso span {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--rojo), var(--dorado));
+      transition: width 300ms ease;
+    }
+
+    .carta[hidden] { display: none; }
+    .carta { animation: aparecer 400ms ease both; }
+
+    .carta h2 {
+      margin: 0 0 18px;
+      color: var(--rojo);
+      font-size: clamp(22px, 5vw, 28px);
+      text-align: center;
+    }
+
+    .carta h2:focus { outline: none; }
+
+    .contenido-carta {
+      max-height: 35vh;
+      max-height: 35svh;
+      margin-bottom: 22px;
+      overflow-y: auto;
+      padding-right: 8px;
+      font-size: 17px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .contenido-carta p { margin: 0 0 15px; }
+    .contenido-carta p:last-child { margin-bottom: 0; }
+
+    .multimedia {
+      display: grid;
+      gap: 16px;
+      margin: 22px 0;
+      padding: 16px;
+      border: 1px solid #eadfd0;
+      border-radius: 12px;
+      background: #fffdf8;
+    }
+
+    .selector {
+      display: grid;
+      gap: 7px;
+      color: var(--verde);
+      font: 600 14px/1.4 system-ui, sans-serif;
+    }
+
+    .selector input {
+      width: 100%;
+      color: var(--tinta);
+      font: 13px system-ui, sans-serif;
+    }
+
+    .selector input:focus-visible {
+      outline: 3px solid var(--dorado);
+      outline-offset: 3px;
+    }
+
+    .vista-foto {
+      display: block;
+      width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #f2eadf;
+    }
+
+    .reproductor { width: 100%; }
+
+    button {
+      width: 100%;
+      min-height: 50px;
+      padding: 13px 20px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--verde);
+      color: white;
+      font: 600 15px/1.4 system-ui, sans-serif;
+      cursor: pointer;
+      transition: background-color 180ms ease, transform 180ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      background: var(--verde-claro);
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--dorado);
+      outline-offset: 3px;
+    }
+
+    @keyframes caer {
+      to { transform: translateY(115vh) rotate(360deg); }
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 14px; }
+      .contenedor { border-radius: 17px; }
+      .contenido-carta { font-size: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="nieve" aria-hidden="true">
+    <span>❄</span><span>✦</span><span>❄</span>
+    <span>✧</span><span>❄</span><span>✦</span>
+  </div>
+
+  <main class="contenedor">
+    <header class="encabezado">
+      <div class="adorno" aria-hidden="true">♥ ✦ ♥</div>
+      <p class="titulo">Doce cartas para ti</p>
+      <p class="progreso-texto" id="progreso" role="status" aria-live="polite"></p>
+      <div
+        class="barra-progreso"
+        role="progressbar"
+        aria-label="Progreso de lectura"
+        aria-valuemin="1"
+        aria-valuemax="12"
+        aria-valuenow="1"
+      >
+        <span id="barra"></span>
+      </div>
+    </header>
+
+    <div id="cartas"></div>
+  </main>
+
+  <script>
+    const cartas = [
+      {
+        titulo: "Carta 1: El comienzo",
+        parrafos: [
+          "Hola,",
+          "Si estás leyendo esto, es porque abriste el enlace. Quería escribirte unas cuantas cartas y que pudieras leerlas poco a poco, en orden.",
+          "Cuando termines, presiona el botón para abrir la siguiente."
+        ]
+      },
+      { titulo: "Carta 2: Un recuerdo", parrafos: ["Aquí va el texto de tu segunda carta."] },
+      { titulo: "Carta 3: Algo que quería decirte", parrafos: ["Aquí va el texto de tu tercera carta."] },
+      { titulo: "Carta 4", parrafos: ["Aquí va el texto de tu cuarta carta."] },
+      { titulo: "Carta 5", parrafos: ["Aquí va el texto de tu quinta carta."] },
+      { titulo: "Carta 6", parrafos: ["Aquí va el texto de tu sexta carta."] },
+      { titulo: "Carta 7", parrafos: ["Aquí va el texto de tu séptima carta."] },
+      { titulo: "Carta 8", parrafos: ["Aquí va el texto de tu octava carta."] },
+      { titulo: "Carta 9", parrafos: ["Aquí va el texto de tu novena carta."] },
+      { titulo: "Carta 10", parrafos: ["Aquí va el texto de tu décima carta."] },
+      { titulo: "Carta 11", parrafos: ["Aquí va el texto de tu undécima carta."] },
+      {
+        titulo: "Carta 12: Para cerrar",
+        parrafos: [
+          "Esta es la última carta.",
+          "Gracias por tomarte el tiempo de leerlas todas con calma. Te deseo una Navidad llena de cariño y momentos bonitos."
+        ]
+      }
+    ];
+
+    const contenedorCartas = document.getElementById("cartas");
+    const textoProgreso = document.getElementById("progreso");
+    const barra = document.getElementById("barra");
+    const indicador = document.querySelector('[role="progressbar"]');
+    const urlsMultimedia = cartas.map(() => ({ foto: null, cancion: null }));
+    let indiceActual = 0;
+
+    function crearCarta(datos, indice) {
+      const seccion = document.createElement("section");
+      seccion.className = "carta";
+      seccion.hidden = true;
+
+      const titulo = document.createElement("h2");
+      titulo.tabIndex = -1;
+      titulo.textContent = datos.titulo;
+      seccion.append(titulo);
+
+      const contenido = document.createElement("div");
+      contenido.className = "contenido-carta";
+
+      datos.parrafos.forEach((texto) => {
+        const parrafo = document.createElement("p");
+        parrafo.textContent = texto;
+        contenido.append(parrafo);
+      });
+
+      seccion.append(contenido);
+
+      const multimedia = document.createElement("div");
+      multimedia.className = "multimedia";
+
+      const etiquetaFoto = document.createElement("label");
+      etiquetaFoto.className = "selector";
+      etiquetaFoto.append("Añadir una foto a esta carta");
+
+      const selectorFoto = document.createElement("input");
+      selectorFoto.type = "file";
+      selectorFoto.accept = "image/*";
+      selectorFoto.setAttribute("aria-label", `Elegir foto para ${datos.titulo}`);
+      etiquetaFoto.append(selectorFoto);
+
+      const vistaFoto = document.createElement("img");
+      vistaFoto.className = "vista-foto";
+      vistaFoto.alt = `Foto para ${datos.titulo}`;
+      vistaFoto.hidden = true;
+
+      const etiquetaCancion = document.createElement("label");
+      etiquetaCancion.className = "selector";
+      etiquetaCancion.append("Añadir una canción a esta carta");
+
+      const selectorCancion = document.createElement("input");
+      selectorCancion.type = "file";
+      selectorCancion.accept = "audio/*";
+      selectorCancion.setAttribute("aria-label", `Elegir canción para ${datos.titulo}`);
+      etiquetaCancion.append(selectorCancion);
+
+      const reproductor = document.createElement("audio");
+      reproductor.className = "reproductor";
+      reproductor.controls = true;
+      reproductor.hidden = true;
+
+      selectorFoto.addEventListener("change", () => {
+        const archivo = selectorFoto.files[0];
+        if (!archivo) return;
+
+        if (urlsMultimedia[indice].foto) {
+          URL.revokeObjectURL(urlsMultimedia[indice].foto);
+        }
+
+        const url = URL.createObjectURL(archivo);
+        urlsMultimedia[indice].foto = url;
+        vistaFoto.src = url;
+        vistaFoto.hidden = false;
+      });
+
+      selectorCancion.addEventListener("change", () => {
+        const archivo = selectorCancion.files[0];
+        if (!archivo) return;
+
+        if (urlsMultimedia[indice].cancion) {
+          URL.revokeObjectURL(urlsMultimedia[indice].cancion);
+        }
+
+        const url = URL.createObjectURL(archivo);
+        urlsMultimedia[indice].cancion = url;
+        reproductor.src = url;
+        reproductor.hidden = false;
+      });
+
+      multimedia.append(etiquetaFoto, vistaFoto, etiquetaCancion, reproductor);
+      seccion.append(multimedia);
+
+      const boton = document.createElement("button");
+      boton.type = "button";
+      boton.dataset.accion = indice === cartas.length - 1 ? "reiniciar" : "siguiente";
+      boton.textContent = indice === cartas.length - 1
+        ? "Volver a leer desde el inicio"
+        : "Abrir la siguiente carta";
+      seccion.append(boton);
+
+      return seccion;
+    }
+
+    cartas.forEach((datos, indice) => {
+      contenedorCartas.append(crearCarta(datos, indice));
+    });
+
+    const secciones = contenedorCartas.querySelectorAll(".carta");
+
+    function mostrarCarta(indice) {
+      indiceActual = indice;
+
+      secciones.forEach((carta, i) => {
+        carta.hidden = i !== indiceActual;
+      });
+
+      const numero = indiceActual + 1;
+      textoProgreso.textContent = `Carta ${numero} de ${cartas.length}`;
+      indicador.setAttribute("aria-valuemax", cartas.length);
+      indicador.setAttribute("aria-valuenow", numero);
+      barra.style.width = `${(numero / cartas.length) * 100}%`;
+      secciones[indiceActual].querySelector("h2").focus();
+    }
+
+    contenedorCartas.addEventListener("click", (evento) => {
+      const boton = evento.target.closest("button[data-accion]");
+      if (!boton) return;
+
+      if (boton.dataset.accion === "siguiente" && indiceActual < cartas.length - 1) {
+        mostrarCarta(indiceActual + 1);
+      } else if (boton.dataset.accion === "reiniciar") {
+        mostrarCarta(0);
+      }
+    });
+
+    mostrarCarta(0);
+  </script>
+</body>
+</html>
